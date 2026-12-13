@@ -2163,6 +2163,14 @@
             return;
         }
             const nameInput = document.getElementById('hero-name-input');
+            if (nameInput) {
+                nameInput.value = gameState.hero.name || "";
+            }
+            const classInput = document.getElementById('hero-class-input');
+            if (classInput && gameState.hero.class) {
+                classInput.value = gameState.hero.class;
+            }
+                        
             const lastChangeLevel = gameState.hero.lastHeroNameChangeLevel || 1;
             const currentLevel = gameState.hero.level;
             
@@ -2425,17 +2433,18 @@
 
         function saveHeroProfile(e) {
             e.preventDefault();
-            const newName = document.getElementById('hero-name-input').value;
-            
-            // Si le nom a changé, on met à jour le niveau du dernier changement
-            if (gameState.hero.name !== newName) {
+            const nameInput = document.getElementById('hero-name-input');
+            const rawName = nameInput ? nameInput.value.trim() : "";
+        
+            // On ne met à jour le nom que s'il n'est pas vide
+            if (rawName && gameState.hero.name !== rawName) {
                 gameState.hero.lastHeroNameChangeLevel = gameState.hero.level;
-                gameState.hero.name = newName;
+                gameState.hero.name = rawName;
             }
         
             gameState.hero.class = document.getElementById('hero-class-input').value;
             gameState.hero.icon = document.getElementById('edit-hero-icon').value;
-            
+        
             closeModal('edit-hero-modal');
             renderAll();
         }
