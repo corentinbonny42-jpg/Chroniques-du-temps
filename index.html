@@ -925,6 +925,30 @@
             "Légende Vivante": "images/legende.profile.png"
         };
 
+        const PROFILE_TO_SHOP_ICONS = {
+            "images/voyageur.profile.png": "images/voyageur.shop.png",
+            "images/garde.profile.png": "images/garde.shop.png",
+            "images/chevalier.profile.png": "images/chevalier.shop.png",
+            "images/capitaine.profile.png": "images/capitaine.shop.png",
+            "images/paladin.profile.png": "images/paladin.shop.png",
+            "images/seigneur.profile.png": "images/seigneur.shop.png",
+            "images/legende.profile.png": "images/legende.shop.png"
+        };
+
+        function getShopAvatarIcon(profileIconValue) {
+            if (!profileIconValue || profileIconValue.startsWith("fa-")) {
+                    return profileIconValue || "fa-circle-user";
+                }
+            if (PROFILE_TO_SHOP_ICONS[profileIconValue]) {
+                return PROFILE_TO_SHOP_ICONS[profileIconValue];
+            }
+            // Sécurité : si une image *.profile.png est utilisée mais absente du dictionnaire
+            if (profileIconValue.endsWith(".profile.png")) {
+                return profileIconValue.replace(".profile.png", ".shop.png");
+            }
+            return profileIconValue;
+        }
+
         function renderVisualIcon(iconValue, altText = "Avatar du héros", extraImgClass = "w-full h-full object-cover") {
             if (!iconValue) {
                 return `<i class="fa-solid fa-circle-user"></i>`;
@@ -1090,8 +1114,9 @@
             const avatarEl = document.getElementById('panoplie-hero-avatar');
 
             if (avatarEl) {
-                const iconVal = h.icon || TITLE_ICONS[h.title] || "fa-circle-user";
-                avatarEl.innerHTML = renderVisualIcon(iconVal, h.name || "Héros", "w-full h-full object-cover");
+                const profileIconVal = h.icon || TITLE_ICONS[h.title] || "images/voyageur.profile.png";
+                const shopIconVal = getShopAvatarIcon(profileIconVal);
+                avatarEl.innerHTML = renderVisualIcon(shopIconVal, h.name || "Héros", "w-full h-full object-contain");
             }
 
             slotsContainer.innerHTML = '';
@@ -1405,8 +1430,9 @@
             h.title = getHeroTitle(h.level);
 
             const currentTitle = h.title;
-            const associatedIcon = TITLE_ICONS[currentTitle] || "images/voyageur.profile.png";
-            if (!h.unlockedIcons) h.unlockedIcons = ["images/voyageur.profile.png"];
+            const defaultIcon = "fa-circle-user";
+            const associatedIcon = TITLE_ICONS[currentTitle] || defaultIcon;
+            if (!h.unlockedIcons) h.unlockedIcons = [defaultIcon];
             if (!h.unlockedIcons.includes(associatedIcon)) {
                 h.unlockedIcons.push(associatedIcon);
             }
