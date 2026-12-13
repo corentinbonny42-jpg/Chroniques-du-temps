@@ -385,7 +385,7 @@
                 </div>
             </div>
 
-            <!-- 1. PANOPLIE (2/3 grosse image avatar + 1/3 colonne des 5 objets) -->
+            <!-- 1. PANOPLIE (50% avatar + 50% colonne des 5 objets) -->
             <div class="bg-medieval-card p-5 rounded-2xl border-2 border-medieval-border flex flex-col gap-4">
                 <div class="flex items-center justify-between border-b border-medieval-border pb-2">
                     <h4 class="font-medieval text-base font-bold text-amber-200 flex items-center gap-2">
@@ -394,23 +394,19 @@
                     <span class="text-xs text-stone-400">5 emplacements d'apparat</span>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                    <!-- 2/3 de la largeur : grande image de l'avatar -->
-                    <div class="lg:col-span-8 flex flex-col items-center justify-center text-center gap-3 bg-black/40 p-6 rounded-xl border border-stone-800">
-                        <div id="panoplie-hero-avatar" class="w-56 h-56 sm:w-72 sm:h-72 rounded-2xl bg-gradient-to-b from-stone-800 to-black border-2 border-amber-500/70 flex items-center justify-center text-7xl text-amber-300 overflow-hidden shadow-[0_0_30px_rgba(212,175,55,0.2)]"></div>
-                        <div>
-                            <div id="panoplie-hero-name" class="font-medieval text-lg font-bold text-slate-100">--</div>
-                            <div id="panoplie-hero-title" class="text-xs text-amber-400 font-serif">--</div>
-                        </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+                    <!-- 50% gauche : grande image de l'avatar sans nom ni titre -->
+                    <div class="bg-black/40 p-4 rounded-xl border border-stone-800 flex items-center justify-center min-h-[280px]">
+                        <div id="panoplie-hero-avatar" class="w-full h-full max-h-[420px] aspect-square rounded-2xl bg-gradient-to-b from-stone-800 to-black border-2 border-amber-500/70 flex items-center justify-center text-7xl text-amber-300 overflow-hidden shadow-[0_0_30px_rgba(212,175,55,0.2)]"></div>
                     </div>
 
-                    <!-- 1/3 de la largeur : colonne des 5 objets -->
-                    <div id="panoplie-slots-grid" class="lg:col-span-4 flex flex-col gap-3">
+                    <!-- 50% droite : colonne des 5 objets -->
+                    <div id="panoplie-slots-grid" class="flex flex-col justify-between gap-3">
                         <!-- Rendu dynamique JS -->
                     </div>
                 </div>
             </div>
-
+            
             <!-- 2. ARSENAL (5 objets par ligne, image sur la moitié de l'encart) -->
             <div class="bg-medieval-card p-5 rounded-2xl border border-medieval-border flex flex-col gap-4">
                 <div class="flex items-center justify-between border-b border-medieval-border pb-2">
@@ -1092,15 +1088,11 @@
 
             const h = gameState.hero;
             const avatarEl = document.getElementById('panoplie-hero-avatar');
-            const nameEl = document.getElementById('panoplie-hero-name');
-            const titleEl = document.getElementById('panoplie-hero-title');
 
             if (avatarEl) {
                 const iconVal = h.icon || TITLE_ICONS[h.title] || "fa-circle-user";
                 avatarEl.innerHTML = renderVisualIcon(iconVal, h.name || "Héros", "w-full h-full object-cover");
             }
-            if (nameEl) nameEl.innerText = h.name || "Héros";
-            if (titleEl) titleEl.innerText = h.title || getHeroTitle(h.level);
 
             slotsContainer.innerHTML = '';
             const panoplie = h.panoplie || {};
@@ -1111,32 +1103,31 @@
 
                 const row = document.createElement('div');
                 if (equippedItem) {
-                    row.className = "bg-amber-950/25 border border-amber-500/60 p-3 rounded-xl flex items-center justify-between gap-3";
+                    row.className = "bg-amber-950/25 border border-amber-500/60 rounded-xl overflow-hidden grid grid-cols-2 items-stretch min-h-[92px]";
                     row.innerHTML = `
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-12 h-12 rounded-xl bg-black/50 border border-amber-500/40 flex items-center justify-center text-amber-300 text-xl overflow-hidden flex-shrink-0">
-                                ${renderVisualIcon(equippedItem.icon, equippedItem.name, "w-full h-full object-cover")}
-                            </div>
+                        <div class="bg-black/50 border-r border-amber-500/40 flex items-center justify-center text-2xl text-amber-300 overflow-hidden">
+                            ${renderVisualIcon(equippedItem.icon, equippedItem.name, "w-full h-full object-cover")}
+                        </div>
+                        <div class="p-3 flex flex-col justify-between gap-2 min-w-0">
                             <div class="min-w-0">
                                 <div class="text-[10px] uppercase tracking-wider text-amber-400/90 font-bold">${slotInfo.label}</div>
                                 <div class="text-xs font-semibold text-slate-100 truncate">${equippedItem.name}</div>
                             </div>
+                            <div>
+                                <button onclick="unequipGearSlot('${slotInfo.key}')" class="px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-stone-300 text-[10px] font-bold rounded transition">Retirer</button>
+                            </div>
                         </div>
-                        <button onclick="unequipGearSlot('${slotInfo.key}')" class="px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-stone-300 text-[10px] font-bold rounded transition flex-shrink-0">Retirer</button>
                     `;
                 } else {
-                    row.className = "bg-black/35 border border-dashed border-stone-700 p-3 rounded-xl flex items-center justify-between gap-3 opacity-75";
+                    row.className = "bg-black/35 border border-dashed border-stone-700 rounded-xl overflow-hidden grid grid-cols-2 items-stretch min-h-[92px] opacity-75";
                     row.innerHTML = `
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-12 h-12 rounded-xl bg-stone-900/80 border border-stone-800 flex items-center justify-center text-stone-600 text-xl flex-shrink-0">
-                                <i class="fa-solid ${slotInfo.defaultIcon}"></i>
-                            </div>
-                            <div class="min-w-0">
-                                <div class="text-[10px] uppercase tracking-wider text-stone-400 font-bold">${slotInfo.label}</div>
-                                <div class="text-xs text-stone-500 italic truncate">Vide</div>
-                            </div>
+                        <div class="bg-stone-900/80 border-r border-stone-800 flex items-center justify-center text-2xl text-stone-600">
+                            <i class="fa-solid ${slotInfo.defaultIcon}"></i>
                         </div>
-                        <span class="text-[10px] text-stone-600">--</span>
+                        <div class="p-3 flex flex-col justify-center gap-1 min-w-0">
+                            <div class="text-[10px] uppercase tracking-wider text-stone-400 font-bold">${slotInfo.label}</div>
+                            <div class="text-xs text-stone-500 italic truncate">Vide</div>
+                        </div>
                     `;
                 }
                 slotsContainer.appendChild(row);
