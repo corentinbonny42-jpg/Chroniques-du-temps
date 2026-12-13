@@ -371,19 +371,69 @@
             </div>
         </section>
 
-        <!-- BOUTIQUE -->
+        <!-- BOUTIQUE / ARMURERIE -->
         <section id="content-shop" class="tab-content hidden flex-col gap-6">
+            <!-- Bandeau supérieur : titre + solde d'écus -->
             <div class="bg-medieval-card p-4 rounded-2xl border border-medieval-border flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div>
-                    <h3 class="font-medieval text-lg font-bold text-amber-200">Boutique du Royaume</h3>
-                    <p class="text-xs text-stone-400">Achetez des équipements pour booster vos statistiques.</p>
+                    <h3 class="font-medieval text-lg font-bold text-amber-200">Armurerie & Boutique</h3>
+                    <p class="text-xs text-stone-400">Équipements cosmétiques : +1 écu par niveau gagné. Aucun bonus de statistique.</p>
                 </div>
                 <div class="flex items-center gap-2 bg-black/60 px-4 py-2 rounded-xl border border-amber-500/40 text-amber-400 font-bold font-mono">
                     <i class="fa-solid fa-coins text-amber-400 text-lg"></i>
                     <span id="shop-gold-display">0</span> Écus
                 </div>
             </div>
-            <div id="shop-items-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+            <!-- 1. PANOPLIE (Avatar + 5 emplacements) -->
+            <div class="bg-medieval-card p-5 rounded-2xl border-2 border-medieval-border flex flex-col gap-4">
+                <div class="flex items-center justify-between border-b border-medieval-border pb-2">
+                    <h4 class="font-medieval text-base font-bold text-amber-200 flex items-center gap-2">
+                        <i class="fa-solid fa-user-shield text-amber-400"></i> Panoplie
+                    </h4>
+                    <span class="text-xs text-stone-400">5 emplacements d'apparat</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Avatar du joueur -->
+                    <div class="lg:col-span-3 flex flex-col items-center justify-center text-center gap-2 bg-black/40 p-4 rounded-xl border border-stone-800">
+                        <div id="panoplie-hero-avatar" class="w-24 h-24 rounded-full bg-gradient-to-b from-stone-800 to-black border-2 border-amber-500/70 flex items-center justify-center text-4xl text-amber-300 overflow-hidden"></div>
+                        <span id="panoplie-hero-name" class="font-medieval text-sm font-bold text-slate-100">--</span>
+                        <span id="panoplie-hero-title" class="text-[11px] text-amber-400 font-serif">--</span>
+                    </div>
+
+                    <!-- 5 objets de la panoplie -->
+                    <div id="panoplie-slots-grid" class="lg:col-span-9 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                        <!-- Rendu dynamique JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. ARSENAL (Objets débloquables avec des écus) -->
+            <div class="bg-medieval-card p-5 rounded-2xl border border-medieval-border flex flex-col gap-4">
+                <div class="flex items-center justify-between border-b border-medieval-border pb-2">
+                    <h4 class="font-medieval text-base font-bold text-amber-200 flex items-center gap-2">
+                        <i class="fa-solid fa-swords text-amber-400"></i> Arsenal
+                    </h4>
+                    <span class="text-xs text-stone-400">Objets obtenables des titres achevés</span>
+                </div>
+                <div id="arsenal-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Rendu dynamique JS -->
+                </div>
+            </div>
+
+            <!-- 3. BAZAR (Objets encore verrouillés / non débloquables) -->
+            <div class="bg-medieval-card p-5 rounded-2xl border border-stone-800 flex flex-col gap-4">
+                <div class="flex items-center justify-between border-b border-stone-800 pb-2">
+                    <h4 class="font-medieval text-base font-bold text-stone-300 flex items-center gap-2">
+                        <i class="fa-solid fa-lock text-stone-500"></i> Bazar
+                    </h4>
+                    <span class="text-xs text-stone-500">Objets verrouillés (titres non encore achevés)</span>
+                </div>
+                <div id="bazar-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Rendu dynamique JS -->
+                </div>
+            </div>
         </section>
 
         <!-- SUCCÈS -->
@@ -909,7 +959,15 @@
 
         let gameState = {
             lastReset: { day: new Date().toDateString(), timestamp: Date.now() },
-            hero: { name: "Jacquouille", title: "Troubadour", class: "", icon: "fa-circle-user",unlockedIcons: ["fa-circle-user"],level: 1, xp: 0, xpMax: 100, hp: 50, hpMax: 50, gold: 50, lastHeroNameChangeLevel: 1, stats: { str: 10, def: 10, wis: 10, end: 10 } },
+            hero: { name: "Jacquouille", title: "Troubadour", class: "", icon: "fa-circle-user",unlockedIcons: ["fa-circle-user"],
+                   panoplie: {
+                    casque: null,
+                    plastron: null,
+                    bijou: null,
+                    arme: null,
+                    monture: null
+                },
+                unlockedGear: [],level: 1, xp: 0, xpMax: 100, hp: 50, hpMax: 50, gold: 0, lastHeroNameChangeLevel: 1, stats: { str: 10, def: 10, wis: 10, end: 10 } },
             boss: { id: "ver", name: "Ver de Terre", hp: 30, hpMax: 30, defeated: 0, icon: "fa-worm", avatarBg: "bg-stone-900/40 border-stone-600/50 text-stone-400", badgeBg: "bg-stone-800 text-stone-300 border-stone-600", badgeText: "Menace du Royaume", desc: "Un simple ver un peu trop grand." },
             quests: JSON.parse(JSON.stringify(DEFAULT_QUESTS)),
             inventory: [],
@@ -936,11 +994,144 @@
                 }
         };
 
-        const SHOP_ITEMS = [
-            { id: 'sword_1', name: 'Épée en Acier', type: 'weapon', cost: 30, icon: 'fa-hand-fist', stats: { str: 5 } },
-            { id: 'shield_1', name: 'Bouclier de Garde', type: 'shield', cost: 40, icon: 'fa-shield-halved', stats: { def: 6 } },
-            { id: 'potion_1', name: 'Potion de Soin', type: 'consumable', cost: 15, icon: 'fa-flask', heal: 25 }
+        const GEAR_SLOTS = [
+            { key: 'casque', label: 'Casque', icon: 'fa-helmet-safety' },
+            { key: 'plastron', label: 'Plastron', icon: 'fa-shirt' },
+            { key: 'bijou', label: 'Bijou', icon: 'fa-gem' },
+            { key: 'arme', label: 'Arme', icon: 'fa-khanda' },
+            { key: 'monture', label: 'Monture', icon: 'fa-horse' }
         ];
+        
+        // Ordre des titres et niveau minimal pour considérer le titre "achevé" (titre suivant atteint)
+        const TITLE_PROGRESSION_ORDER = [
+            { title: "Troubadour", completedAtLevel: 6 },
+            { title: "Ecuyer Novice", completedAtLevel: 16 },
+            { title: "Garde de la Tour", completedAtLevel: 36 },
+            { title: "Chevalier Errant", completedAtLevel: 50 },
+            { title: "Capitaine de la Garde", completedAtLevel: 75 },
+            { title: "Paladin du Royaume", completedAtLevel: 80 },
+            { title: "Seigneur de Guerre", completedAtLevel: 100 },
+            { title: "Légende Vivante", completedAtLevel: Infinity }
+        ];
+        
+        const GEAR_DATABASE = [
+            // --- Titre : Troubadour (achevé dès le niveau 6) ---
+            { id: 'gear_troub_casque', name: 'Chapeau à Plume du Barde', slot: 'casque', title: 'Troubadour', cost: 1, icon: 'fa-feather-pointed' },
+            { id: 'gear_troub_plastron', name: 'Pourpoint de Velours', slot: 'plastron', title: 'Troubadour', cost: 1, icon: 'fa-vest' },
+            { id: 'gear_troub_bijou', name: 'Médaillon de Luth', slot: 'bijou', title: 'Troubadour', cost: 1, icon: 'fa-music' },
+            { id: 'gear_troub_arme', name: 'Dague de Voyage', slot: 'arme', title: 'Troubadour', cost: 1, icon: 'fa-dagger' },
+            { id: 'gear_troub_monture', name: 'Âne Bâté Gris', slot: 'monture', title: 'Troubadour', cost: 2, icon: 'fa-paw' },
+        
+            // --- Titre : Ecuyer Novice (achevé dès le niveau 16) ---
+            { id: 'gear_ecuyer_casque', name: 'Cervelière d\'Écuyer', slot: 'casque', title: 'Ecuyer Novice', cost: 2, icon: 'fa-helmet-safety' },
+            { id: 'gear_ecuyer_plastron', name: 'Gamboison Renforcé', slot: 'plastron', title: 'Ecuyer Novice', cost: 2, icon: 'fa-shield' },
+            { id: 'gear_ecuyer_bijou', name: 'Anneau d\'Apprentissage', slot: 'bijou', title: 'Ecuyer Novice', cost: 2, icon: 'fa-ring' },
+            { id: 'gear_ecuyer_arme', name: 'Épée d\'Entraînement', slot: 'arme', title: 'Ecuyer Novice', cost: 2, icon: 'fa-sword' },
+            { id: 'gear_ecuyer_monture', name: 'Roncin de Route', slot: 'monture', title: 'Ecuyer Novice', cost: 3, icon: 'fa-horse' },
+        
+            // --- Titre : Garde de la Tour (achevé dès le niveau 36) ---
+            { id: 'gear_garde_casque', name: 'Bascinet de Guet', slot: 'casque', title: 'Garde de la Tour', cost: 3, icon: 'fa-chess-rook' },
+            { id: 'gear_garde_plastron', name: 'Cotte de Mailles de la Tour', slot: 'plastron', title: 'Garde de la Tour', cost: 3, icon: 'fa-shield-halved' },
+            { id: 'gear_garde_bijou', name: 'Sceau du Guetteur', slot: 'bijou', title: 'Garde de la Tour', cost: 3, icon: 'fa-certificate' },
+            { id: 'gear_garde_arme', name: 'Hallebarde des Remparts', slot: 'arme', title: 'Garde de la Tour', cost: 3, icon: 'fa-gavel' },
+            { id: 'gear_garde_monture', name: 'Destrier de Garnison', slot: 'monture', title: 'Garde de la Tour', cost: 4, icon: 'fa-horse-head' },
+        
+            // --- Titres suivants (Chevalier Errant, Capitaine, Paladin, Seigneur, Légende) ---
+            { id: 'gear_errant_casque', name: 'Heaume du Chevalier Errant', slot: 'casque', title: 'Chevalier Errant', cost: 4, icon: 'fa-chess-knight' },
+            { id: 'gear_errant_arme', name: 'Lame des Chemins', slot: 'arme', title: 'Chevalier Errant', cost: 4, icon: 'fa-khanda' },
+            { id: 'gear_cap_plastron', name: 'Cuirasse du Capitaine', slot: 'plastron', title: 'Capitaine de la Garde', cost: 5, icon: 'fa-shield' },
+            { id: 'gear_pal_bijou', name: 'Relique du Paladin', slot: 'bijou', title: 'Paladin du Royaume', cost: 5, icon: 'fa-cross' },
+            { id: 'gear_seig_arme', name: 'Hache du Seigneur de Guerre', slot: 'arme', title: 'Seigneur de Guerre', cost: 6, icon: 'fa-axe-battle' },
+            { id: 'gear_leg_monture', name: 'Coursier Céleste de Légende', slot: 'monture', title: 'Légende Vivante', cost: 8, icon: 'fa-crown' }
+        ];
+
+function isTitleCompleted(titleName) {
+            const entry = TITLE_PROGRESSION_ORDER.find(t => t.title === titleName);
+            if (!entry) return false;
+            return (gameState.hero?.level || 1) >= entry.completedAtLevel;
+        }
+
+        function buyGearItem(gearId) {
+            const item = GEAR_DATABASE.find(g => g.id === gearId);
+            if (!item) return;
+
+            if (!isTitleCompleted(item.title)) {
+                alert(`Titre "${item.title}" non encore achevé.`);
+                return;
+            }
+            if (gameState.hero.unlockedGear.includes(item.id)) return;
+
+            if (gameState.hero.gold >= item.cost) {
+                gameState.hero.gold -= item.cost;
+                gameState.hero.unlockedGear.push(item.id);
+                renderAll();
+            } else {
+                alert("Écus insuffisants !");
+            }
+        }
+
+        function equipGearItem(gearId) {
+            const item = GEAR_DATABASE.find(g => g.id === gearId);
+            if (!item || !gameState.hero.unlockedGear.includes(gearId)) return;
+
+            gameState.hero.panoplie[item.slot] = gearId;
+            renderAll();
+        }
+
+        function unequipGearSlot(slotKey) {
+            if (!gameState.hero.panoplie) return;
+            gameState.hero.panoplie[slotKey] = null;
+            renderAll();
+        }
+
+        function renderPanoplie() {
+            const slotsContainer = document.getElementById('panoplie-slots-grid');
+            if (!slotsContainer) return;
+
+            const h = gameState.hero;
+            const avatarEl = document.getElementById('panoplie-hero-avatar');
+            const nameEl = document.getElementById('panoplie-hero-name');
+            const titleEl = document.getElementById('panoplie-hero-title');
+
+            if (avatarEl) {
+                const iconVal = h.icon || TITLE_ICONS[h.title] || "fa-circle-user";
+                avatarEl.innerHTML = renderVisualIcon(iconVal, h.name || "Héros", "w-full h-full object-cover");
+            }
+            if (nameEl) nameEl.innerText = h.name || "Héros";
+            if (titleEl) titleEl.innerText = h.title || getHeroTitle(h.level);
+
+            slotsContainer.innerHTML = '';
+            const panoplie = h.panoplie || {};
+
+            GEAR_SLOTS.forEach(slotInfo => {
+                const equippedId = panoplie[slotInfo.key];
+                const equippedItem = equippedId ? GEAR_DATABASE.find(g => g.id === equippedId) : null;
+
+                const card = document.createElement('div');
+                if (equippedItem) {
+                    card.className = "bg-amber-950/25 border border-amber-500/60 p-3 rounded-xl flex flex-col items-center justify-between text-center gap-2";
+                    card.innerHTML = `
+                        <span class="text-[10px] uppercase tracking-wider text-amber-400/90 font-bold">${slotInfo.label}</span>
+                        <div class="w-11 h-11 rounded-xl bg-black/50 border border-amber-500/40 flex items-center justify-center text-amber-300 text-xl overflow-hidden">
+                            ${renderVisualIcon(equippedItem.icon, equippedItem.name, "w-full h-full object-cover")}
+                        </div>
+                        <span class="text-xs font-semibold text-slate-100 leading-tight line-clamp-2">${equippedItem.name}</span>
+                        <button onclick="unequipGearSlot('${slotInfo.key}')" class="px-2 py-0.5 bg-stone-800 hover:bg-stone-700 text-stone-300 text-[10px] font-bold rounded transition">Retirer</button>
+                    `;
+                } else {
+                    card.className = "bg-black/35 border border-dashed border-stone-700 p-3 rounded-xl flex flex-col items-center justify-between text-center gap-2 opacity-75";
+                    card.innerHTML = `
+                        <span class="text-[10px] uppercase tracking-wider text-stone-400 font-bold">${slotInfo.label}</span>
+                        <div class="w-11 h-11 rounded-xl bg-stone-900/80 border border-stone-800 flex items-center justify-center text-stone-600 text-xl">
+                            <i class="fa-solid ${slotInfo.defaultIcon}"></i>
+                        </div>
+                        <span class="text-[11px] text-stone-500 italic">Vide</span>
+                        <span class="text-[10px] text-stone-600">--</span>
+                    `;
+                }
+                slotsContainer.appendChild(card);
+            });
+        }
 
         const BUILDINGS_DATA = {
             cabane: { name: 'Cabane de Bois', cost: 50, icon: 'fa-house', color: '#8B5A2B' },
@@ -1034,6 +1225,20 @@
             const saved = localStorage.getItem('quest_knights_save');
             if (saved) {
                 try { gameState = JSON.parse(saved); } catch (e) { console.error(e); }
+            }
+            if (gameState.hero) {
+                if (!gameState.hero.panoplie) {
+                    gameState.hero.panoplie = {
+                        casque: null,
+                        plastron: null,
+                        bijou: null,
+                        arme: null,
+                        monture: null
+                    };
+                }
+                if (!Array.isArray(gameState.hero.unlockedGear)) {
+                    gameState.hero.unlockedGear = [];
+                }
             }
             checkAndApplyResets();
             renderAll();
@@ -1420,7 +1625,6 @@
                 
                 if (q.xp > 0) {
                     gameState.hero.xp += q.xp;
-                    gameState.hero.gold += Math.round(q.xp / 2);
                     gameState.boss.hp = Math.max(0, gameState.boss.hp - q.xp);
                     // --- LOGIQUE DES MINI-PALIERS DE PV & BRAVOURE ---
                     const b = gameState.boss;
@@ -1555,6 +1759,7 @@
                 while (gameState.hero.xp >= gameState.hero.xpMax) {
                     gameState.hero.xp -= gameState.hero.xpMax;
                     gameState.hero.level++;
+                    gameState.hero.gold += 1;
                     
                     // Échelle progressive type Pokémon (augmente le palier requis à chaque niveau)
                     gameState.hero.xpMax = Math.round(gameState.hero.xpMax * 1.2); 
@@ -1960,28 +2165,83 @@
     }
         // BOUTIQUE ET DOMAINE ISOMÉTRIQUE
         function renderShop() {
-            const grid = document.getElementById('shop-items-grid');
-            if (!grid) return;
-            if (document.getElementById('shop-gold-display')) document.getElementById('shop-gold-display').innerText = gameState.hero.gold;
-            grid.innerHTML = '';
+            const goldEl = document.getElementById('shop-gold-display');
+            if (goldEl) goldEl.innerText = gameState.hero.gold;
 
-            SHOP_ITEMS.forEach(item => {
-                const div = document.createElement('div');
-                div.className = "bg-medieval-card border border-medieval-border p-4 rounded-xl flex flex-col justify-between gap-3 shadow-md";
-                div.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-lg bg-amber-950/60 border border-amber-600/40 flex items-center justify-center text-amber-400">
-                            <i class="fa-solid ${item.icon}"></i>
+            renderPanoplie();
+
+            const arsenalGrid = document.getElementById('arsenal-items-grid');
+            const bazarGrid = document.getElementById('bazar-items-grid');
+            if (!arsenalGrid || !bazarGrid) return;
+
+            arsenalGrid.innerHTML = '';
+            bazarGrid.innerHTML = '';
+
+            const unlockedIds = gameState.hero.unlockedGear || [];
+            const panoplie = gameState.hero.panoplie || {};
+
+            const arsenalItems = GEAR_DATABASE.filter(item => isTitleCompleted(item.title));
+            const bazarItems = GEAR_DATABASE.filter(item => !isTitleCompleted(item.title));
+
+            if (arsenalItems.length === 0) {
+                arsenalGrid.innerHTML = `<p class="text-xs text-stone-400 italic col-span-full">Aucun objet disponible dans l'Arsenal pour le moment. Achevez votre premier titre pour débloquer des objets.</p>`;
+            } else {
+                arsenalItems.forEach(item => {
+                    const isOwned = unlockedIds.includes(item.id);
+                    const isEquipped = panoplie[item.slot] === item.id;
+                    const slotLabel = GEAR_SLOTS.find(s => s.key === item.slot)?.label || item.slot;
+
+                    const card = document.createElement('div');
+                    card.className = "bg-stone-900/80 border border-medieval-border p-4 rounded-xl flex flex-col justify-between gap-3";
+                    card.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-amber-950/60 border border-amber-600/40 flex items-center justify-center text-amber-400 text-xl overflow-hidden flex-shrink-0">
+                                ${renderVisualIcon(item.icon, item.name, "w-full h-full object-cover")}
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="font-bold text-sm text-slate-100 truncate">${item.name}</h5>
+                                <p class="text-[11px] text-amber-400/90">${slotLabel} • Titre : ${item.title}</p>
+                                <span class="text-xs text-amber-300 font-mono">${item.cost} Écus</span>
+                            </div>
                         </div>
-                        <div>
-                            <h4 class="font-bold text-sm text-slate-200">${item.name}</h4>
-                            <span class="text-xs text-amber-400 font-mono">${item.cost} Écus</span>
+                        <div class="flex gap-2">
+                            ${!isOwned
+                                ? `<button onclick="buyGearItem('${item.id}')" class="w-full py-1.5 bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs rounded-lg transition">Débloquer (${item.cost} Écus)</button>`
+                                : isEquipped
+                                    ? `<button onclick="unequipGearSlot('${item.slot}')" class="w-full py-1.5 bg-emerald-700/80 hover:bg-emerald-700 text-emerald-100 font-bold text-xs rounded-lg transition">Équipé (Retirer)</button>`
+                                    : `<button onclick="equipGearItem('${item.id}')" class="w-full py-1.5 bg-stone-800 hover:bg-stone-700 text-amber-300 border border-amber-500/40 font-bold text-xs rounded-lg transition">Ajouter à la panoplie</button>`
+                            }
                         </div>
-                    </div>
-                    <button onclick="buyItem('${item.id}')" class="w-full py-1.5 bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs rounded-lg transition">Acheter</button>
-                `;
-                grid.appendChild(div);
-            });
+                    `;
+                    arsenalGrid.appendChild(card);
+                });
+            }
+
+            if (bazarItems.length === 0) {
+                bazarGrid.innerHTML = `<p class="text-xs text-stone-500 italic col-span-full">Tous les objets du Bazar ont été débloqués dans l'Arsenal !</p>`;
+            } else {
+                bazarItems.forEach(item => {
+                    const slotLabel = GEAR_SLOTS.find(s => s.key === item.slot)?.label || item.slot;
+                    const card = document.createElement('div');
+                    card.className = "bg-black/40 border border-stone-800/90 p-4 rounded-xl flex flex-col justify-between gap-3 opacity-60";
+                    card.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-stone-900 border border-stone-800 flex items-center justify-center text-stone-500 text-xl overflow-hidden flex-shrink-0">
+                                ${renderVisualIcon(item.icon, item.name, "w-full h-full object-cover")}
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="font-bold text-sm text-stone-400 truncate">${item.name}</h5>
+                                <p class="text-[11px] text-stone-500">${slotLabel} • Requis : titre "${item.title}" achevé</p>
+                                <span class="text-xs text-stone-500 font-mono">${item.cost} Écus</span>
+                            </div>
+                        </div>
+                        <button disabled class="w-full py-1.5 bg-stone-900 text-stone-500 border border-stone-800 font-bold text-xs rounded-lg cursor-not-allowed">
+                            <i class="fa-solid fa-lock mr-1"></i> Verrouillé
+                        </button>
+                    `;
+                    bazarGrid.appendChild(card);
+                });
+            }
         }
 
         function buyItem(id) {
