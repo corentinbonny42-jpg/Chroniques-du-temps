@@ -305,7 +305,6 @@
             <!-- BANNIÈRE : AJOUT PERSONNALISÉ CRÉATEUR DE QUÊTE -->
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-medieval-card p-4 rounded-xl border border-medieval-border">
                 <div class="flex items-center gap-3">
-                    <span class="text-amber-400 text-xl"><i class="fa-solid fa-plus-circle"></i></span>
                     <div>
                         <h3 class="font-medieval text-base font-bold text-amber-100">Créer une Quête Personnalisée</h3>
                         <p class="text-xs text-stone-400">Définissez vos propres objectifs avec difficulté et récompenses sur mesure</p>
@@ -336,7 +335,7 @@
                         <span id="count-weekly" class="text-xs bg-stone-800 text-stone-400 px-2 py-0.5 rounded-full font-mono">0</span>
                     </div>
                     <button onclick="openDbModalForCategory('weekly')" class="w-full py-1.5 bg-stone-800 hover:bg-stone-700 text-amber-400 border border-amber-900/40 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5">
-                        </i> Choisir une quête
+                        <i class="fa-solid fa-book-bookmark"></i> Choisir une quête
                     </button>
                     <div id="list-weekly" class="flex flex-col gap-3 min-h-[150px]"></div>
                 </div>
@@ -412,9 +411,7 @@
             <!-- 2. ARSENAL (5 objets par ligne, image sur la moitié de l'encart) -->
             <div class="bg-medieval-card p-5 rounded-2xl border border-medieval-border flex flex-col gap-4">
                 <div class="flex items-center justify-between border-b border-medieval-border pb-2">
-                    <h4 class="font-medieval text-base font-bold text-amber-200 flex items-center gap-2">
-                        <i class="fa-solid fa-swords text-amber-400"></i> Arsenal
-                    </h4>
+                    <h4 class="font-medieval text-base font-bold text-amber-200 flex items-center gap-2">Arsenal</h4>
                     <span class="text-xs text-stone-400">Objets débloquables</span>
                 </div>
                 <div id="arsenal-items-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
@@ -425,9 +422,7 @@
             <!-- 3. BAZAR (5 objets par ligne, image sur la moitié de l'encart) -->
             <div class="bg-medieval-card p-5 rounded-2xl border border-stone-800 flex flex-col gap-4">
                 <div class="flex items-center justify-between border-b border-stone-800 pb-2">
-                    <h4 class="font-medieval text-base font-bold text-stone-300 flex items-center gap-2">
-                        <i class="fa-solid fa-lock text-stone-500"></i> Bazar
-                    </h4>
+                    <h4 class="font-medieval text-base font-bold text-stone-300 flex items-center gap-2">Bazar</h4>
                     <span class="text-xs text-stone-500">Objets verrouillés</span>
                 </div>
                 <div id="bazar-items-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
@@ -893,12 +888,12 @@
  
         // QUÊTES INITIALES
         const DEFAULT_QUESTS = [
-            { id: 'q_d1', title: 'Méditation 5 minutes', category: 'daily', xp: 5, current: 0, target: 1, completed: false, civilRef: new Date().toISOString().split('T')[0] },
-            { id: 'q_d3', title: '10 000 pas', category: 'daily', xp: 60, current: 0, target: 1, completed: false, civilRef: new Date().toISOString().split('T')[0]  },
-            { id: 'q_w1', title: 'Méditation (messe)', category: 'weekly', xp: 60, current: 0, target: 1, completed: false,civilWeek: getCurrentWeekNumber(new Date()) },
-            { id: 'q_w2', title: 'Activité sportive', category: 'weekly', xp: 120, current: 0, target: 3, completed: false,civilWeek: getCurrentWeekNumber(new Date()) },
-            { id: 'q_m1', title: 'Jour sans Insta', category: 'monthly', xp: 200, current: 0, target: 10, completed: false,civilMonthKey: getCurrentMonthKey(new Date()) },
-            { id: 'q_m2', title: 'Rendez vous galant ', category: 'monthly', xp: 500, current: 0, target: 1, completed: false,civilMonthKey: getCurrentMonthKey(new Date()) },
+            { id: 'q_d1', title: 'Méditation 5 minutes', category: 'daily', type: 'spirituel', xp: 5, current: 0, target: 1, completed: false, civilRef: new Date().toISOString().split('T')[0] },
+            { id: 'q_d3', title: '10 000 pas', category: 'daily', xp: 60, type: 'sportif', current: 0, target: 1, completed: false, civilRef: new Date().toISOString().split('T')[0]  },
+            { id: 'q_w1', title: 'Méditation (messe)', category: 'weekly', type: 'spirituel', xp: 60, current: 0, target: 1, completed: false,civilWeek: getCurrentWeekNumber(new Date()) },
+            { id: 'q_w2', title: 'Activité sportive', category: 'weekly', type: 'sportif', xp: 120, current: 0, target: 3, completed: false,civilWeek: getCurrentWeekNumber(new Date()) },
+            { id: 'q_m1', title: 'Jour sans Insta', category: 'monthly', type: 'neutre', xp: 200, current: 0, target: 10, completed: false,civilMonthKey: getCurrentMonthKey(new Date()) },
+            { id: 'q_m2', title: 'Rendez vous galant ', category: 'monthly', type: 'neutre', xp: 500, current: 0, target: 1, completed: false,civilMonthKey: getCurrentMonthKey(new Date()) },
         ];
         
         const ORDER_DESCRIPTIONS = {
