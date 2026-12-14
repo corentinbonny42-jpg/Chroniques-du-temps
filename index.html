@@ -139,6 +139,16 @@
         .mission-scroll-inner-border {
             border: 1px dashed rgba(251, 191, 36, 0.32);
         }
+        /* Empêche la transformation visuelle d'un ratio d'EXP (ex: 1212/1980) en lien cliquable */
+        #hero-xp-display,
+        #hero-xp-display a,
+        [data-no-autolink="true"],
+        [data-no-autolink="true"] a {
+            color: inherit !important;
+            text-decoration: none !important;
+            pointer-events: none;
+            cursor: default;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between text-slate-200 antialiased selection:bg-amber-500 selection:text-black">
@@ -1512,7 +1522,7 @@
             if (headerStats) {
                 headerStats.innerHTML = `
                     <span class="text-amber-300 font-bold">Niv. ${h.level}</span>
-                    <span class="text-stone-400 font-mono">XP: ${h.xp}/${h.xpMax}</span>
+                    <span class="text-stone-400 font-mono">XP: ${h.xp} / ${h.xpMax}</span>
                     <span class="text-amber-400 font-bold font-mono"><i class="fa-solid fa-coins"></i> ${h.gold}</span>
                 `;
             }
