@@ -913,7 +913,7 @@
         
         const TITLE_ICONS = {
             "Troubadour": "fa-solid fa-circle-user",
-            "Écuyer novice": "images/voyageur.profile.png",
+            "Ecuyer novice": "images/voyageur.profile.png",
             "Garde de la Tour": "images/garde.profile.png",
             "Chevalier Errant": "images/chevalier.profile.png",
             "Capitaine de la Garde": "images/capitaine.profile.png",
@@ -2191,6 +2191,7 @@
             
             // Dictionnaire pour associer chaque classe/icône à un nom joli dans la liste
             const iconLabels = {
+                "fa-circle-user": "Neutre",
                 "fa-solid fa-circle-user":"Neutre",
                 "images/voyageur.profile.png": "Ecuyer Novice",
                 "images/garde.profile.png": "Garde de la Tour",
@@ -2200,6 +2201,18 @@
                 "images/seigneur.profile.png": "Seigneur de Guerre",
                 "images/legende.profile.png": "Légende Vivante"
             };
+
+            const normalizedIcons = [...new Set((gameState.hero.unlockedIcons || []).map(v =>
+                v === "fa-solid fa-circle-user" ? "fa-circle-user" : v
+            ))];
+            const currentIconNormalized = gameState.hero.icon === "fa-solid fa-circle-user"
+                ? "fa-circle-user"
+                : gameState.hero.icon;
+
+            iconSelect.innerHTML = normalizedIcons.map(iconVal => {
+                const readableName = iconLabels[iconVal] || (iconVal.startsWith("fa-") ? "Neutre" : iconVal);
+                return `<option value="${iconVal}" ${currentIconNormalized === iconVal ? 'selected' : ''}>${readableName}</option>`;
+            }).join('');
         
             // On peuple le select avec un texte lisible au lieu du code brut
             iconSelect.innerHTML = gameState.hero.unlockedIcons.map(iconVal => {
