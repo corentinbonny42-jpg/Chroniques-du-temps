@@ -1522,9 +1522,15 @@
             if (headerStats) {
                 headerStats.innerHTML = `
                     <span class="text-amber-300 font-bold">Niv. ${h.level}</span>
-                    <span class="text-stone-400 font-mono">XP: ${h.xp} / ${h.xpMax}</span>
+                    <span data-no-autolink="true" class="text-stone-400 font-mono whitespace-nowrap">
+                        <span>XP:</span>
+                        <span>${h.xp}</span>
+                        <span class="mx-0.5 opacity-60">/</span>
+                        <span>${h.xpMax}</span>
+                    </span>
                     <span class="text-amber-400 font-bold font-mono"><i class="fa-solid fa-coins"></i> ${h.gold}</span>
                 `;
+                stripAutoLinks(headerStats);
             }
         
             // 6. Rendu dynamique du Boss
@@ -1598,6 +1604,15 @@
             saveGame();
         }
 
+        function stripAutoLinks(container) {
+            if (!container) return;
+            container.querySelectorAll('a').forEach(link => {
+                const span = document.createElement('span');
+                span.textContent = link.textContent;
+                link.replaceWith(span);
+            });
+        }
+        
         function removeQuestFromDisplay(questId) {
         // On retire la quête uniquement du tableau des quêtes actives du joueur
         gameState.quests = gameState.quests.filter(q => q.id !== questId);
