@@ -115,6 +115,30 @@
         .animate-shake {
             animation: shake 0.4s ease-in-out both !important;
         }
+        @keyframes scrollPopIn {
+            0% {
+                opacity: 0;
+                transform: translateY(16px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: var(--stack-transform, translate(0px, 0px)) scale(1);
+            }
+        }
+
+        .mission-scroll-card {
+            background: linear-gradient(165deg, #2b2115 0%, #1c150e 55%, #140f0a 100%);
+            border: 2px solid rgba(217, 119, 6, 0.55);
+            box-shadow:
+                0 18px 36px rgba(0, 0, 0, 0.72),
+                inset 0 0 24px rgba(245, 158, 11, 0.08);
+            animation: scrollPopIn 0.28s ease-out forwards;
+            transform: var(--stack-transform, translate(0px, 0px));
+        }
+
+        .mission-scroll-inner-border {
+            border: 1px dashed rgba(251, 191, 36, 0.32);
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between text-slate-200 antialiased selection:bg-amber-500 selection:text-black">
@@ -1646,6 +1670,106 @@
             });
         }
 
+        let missionScrollCounter = 0;
+
+        function refreshScrollStackOffsets() {
+            const stack = document.getElementById('mission-scroll-stack');
+            if (!stack) return;
+            const cards = Array.from(stack.querySelectorAll('.mission-scroll-card'));
+            const total = cards.length;
+
+            cards.forEach((card, idx) => {
+                // Plus idx est grand, plus la carte est récente (au-dessus)
+                const depthFromTop = total - 1 - idx;
+                const offsetX = -depthFromTop * 14;
+                const offsetY = -depthFromTop * 12;
+                const tilt = depthFromTop % 2 === 0 ? depthFromTop * -1.2 : depthFromTop * 1.2;
+
+                const transformVal = `translate(${offsetX}px, ${offsetY}px) rotate(${tilt}deg)`;
+                card.style.setProperty('--stack-transform', transformVal);
+                card.style.transform = transformVal;
+                card.style.zIndex = String(100 + idx);
+                card.style.marginTop = idx === 0 ? '0px' : '-76px';
+            });
+        }
+
+        function dismissMissionScroll(scrollId) {
+            const card = document.getElementById(scrollId);
+            if (!card) return;
+            card.style.opacity = '0';
+            card.style.transition = 'opacity 0.18s ease';
+            setTimeout(() => {
+                card.remove();
+                refreshScrollStackOffsets();
+            }, 180);
+        }
+
+        function pushMissionScroll({
+            kind = 'level', // 'level' | 'title'
+            headerLabel = 'Ordre de Mission',
+            title = '',
+            subtitle = '',
+            details = '',
+            badgeText = ''
+        }) {
+            const stack = document.getElementById('mission-scroll-stack');
+            if (!stack) return;
+
+            missionScrollCounter += 1;
+            const scrollId = `mission-scroll-${missionScrollCounter}`;
+
+            const isTitleScroll = kind === 'title';
+            const iconClass = isTitleScroll ? 'fa-crown text-amber-300' : 'fa-scroll text-amber-400';
+            const sealColor = isTitleScroll
+                ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
+                : 'bg-stone-900/80 border-amber-600/40 text-amber-300';
+
+            const card = document.createElement('div');
+            card.id = scrollId;
+            card.className = 'mission-scroll-card pointer-events-auto w-full rounded-xl p-1.5 select-none';
+            card.innerHTML = `
+                <div class="mission-scroll-inner-border rounded-lg p-3.5 flex flex-col gap-2.5 bg-black/25">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-full border flex items-center justify-center text-xs flex-shrink-0 ${sealColor}">
+                                <i class="fa-solid ${iconClass}"></i>
+                            </span>
+                            <span class="font-medieval text-[11px] uppercase tracking-widest text-amber-400/90 font-bold">
+                                ${headerLabel}
+                            </span>
+                        </div>
+                        <button
+                            type="button"
+                            onclick="dismissMissionScroll('${scrollId}')"
+                            class="text-[11px] px-2 py-0.5 rounded bg-stone-900/90 hover:bg-amber-900/50 text-stone-300 hover:text-amber-200 border border-stone-700/80 transition"
+                            title="Sceller et fermer"
+                        >
+                            Sceller
+                        </button>
+                    </div>
+
+                    <div>
+                        <div class="font-medieval text-base font-bold text-amber-100 leading-snug">${title}</div>
+                        ${subtitle ? `<div class="text-xs text-amber-300/90 font-serif mt-0.5">${subtitle}</div>` : ''}
+                    </div>
+
+                    ${details ? `<p class="text-xs text-stone-300 leading-relaxed">${details}</p>` : ''}
+
+                    ${badgeText ? `
+                        <div class="pt-1 flex items-center justify-between border-t border-amber-500/20">
+                            <span class="text-[11px] font-mono text-amber-300 font-semibold">
+                                <i class="fa-solid fa-coins mr-1 text-amber-400"></i>${badgeText}
+                            </span>
+                            <span class="text-[10px] uppercase tracking-wider text-stone-400">Dépêche du Royaume</span>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            stack.appendChild(card);
+            refreshScrollStackOffsets();
+        }
+        
         function incrementQuest(id) {
             const q = gameState.quests.find(item => item.id === id);
             if (!q || q.completed) return;
@@ -1793,22 +1917,44 @@
                 let startLevel = gameState.hero.level;
 
                 // Boucle pour gérer les montées de niveaux multiples
+                const previousTitle = gameState.hero.title || getHeroTitle(gameState.hero.level);
+                let levelsGained = 0;
+
                 while (gameState.hero.xp >= gameState.hero.xpMax) {
                     gameState.hero.xp -= gameState.hero.xpMax;
                     gameState.hero.level++;
+                    levelsGained += 1;
                     gameState.hero.gold += 1;
-                    
-                    // Échelle progressive type Pokémon (augmente le palier requis à chaque niveau)
-                    gameState.hero.xpMax = Math.round(gameState.hero.xpMax * 1.2); 
+                    gameState.hero.hpMax += 10;
+                    gameState.hero.hp = gameState.hero.hpMax;
+                    gameState.hero.xpMax = Math.round(gameState.hero.xpMax * 1.2);
                 }
-                
-                // Affichage conditionnel des messages
-                if (gameState.hero.level > startLevel) {
-                    let levelsGained = gameState.hero.level - startLevel;
-                    if (levelsGained > 1) {
-                        alert(`🔥 Montée fulgurante ! Vous avez gagné ${levelsGained} niveaux d'un coup ! Vous êtes désormais Niveau ${gameState.hero.level} !`);
-                    } else {
-                        alert(`⭐ Niveau Supérieur ! Vous êtes maintenant Niveau ${gameState.hero.level} !`);
+
+                if (levelsGained > 0) {
+                    const updatedTitle = getHeroTitle(gameState.hero.level);
+                    gameState.hero.title = updatedTitle;
+
+                    pushMissionScroll({
+                        kind: 'level',
+                        headerLabel: 'Ordre de Mission • Progression',
+                        title: `Niveau ${gameState.hero.level} atteint !`,
+                        subtitle: `${gameState.hero.name || 'Héros'} — Rang actuel : ${updatedTitle}`,
+                        details: `Votre vigueur s'affermit (+10 PV max). L'Arsenal s'ouvre à vos nouveaux paliers.`,
+                        badgeText: `+${levelsGained} Écu${levelsGained > 1 ? 's' : ''} gagné${levelsGained > 1 ? 's' : ''}`
+                    });
+
+                    if (updatedTitle !== previousTitle) {
+                        setTimeout(() => {
+                            pushMissionScroll({
+                                kind: 'title',
+                                headerLabel: 'Décret Royal • Nouveau Titre',
+                                title: `Titre obtenu : ${updatedTitle}`,
+                                subtitle: `Ancien rang : ${previousTitle}`,
+                                details: `Un nouveau rang vous est accordé. Consultez votre profil et l'Armurerie pour découvrir vos nouveautés.`,
+                                badgeText: `Palier Niv. ${gameState.hero.level}`
+                            });
+                        }, 160);
+                    }
                     }
                 }
             }
@@ -2483,5 +2629,8 @@
 
         window.onload = loadGame;
     </script>
+    
+    <!-- Pile d'ordres de mission médiévaux -->
+    <div id="mission-scroll-stack" class="fixed bottom-5 right-5 z-50 flex flex-col-reverse items-end pointer-events-none max-w-sm w-[calc(100vw-2.5rem)]"></div>
 </body>
 </html>
