@@ -1094,7 +1094,7 @@
             { id: 'gear_errant_arme', name: 'Lame des Chemins', slot: 'arme', title: 'Chevalier Errant', cost: 4, icon: 'images/object/lame.chev.object.png', stats:{wisdom: 5, defense: 60, strength: 60, endurance: 60} },
             { id: 'gear_cap_plastron', name: 'Cuirasse du Capitaine', slot: 'plastron', title: 'Capitaine de la Garde', cost: 5, icon: 'images/object/cuirasse.cap.object.png', stats:{wisdom: 50, defense: 80, strength: 80, endurance: 5} },
             { id: 'gear_pal_bijou', name: 'Relique du Paladin', slot: 'bijou', title: 'Paladin du Royaume', cost: 5, icon: 'images/object/relique.pal.object.png', stats:{wisdom: 80, defense: 60, strength: 60, endurance: 60} },
-            { id: 'gear_seig_arme', name: 'Hache du Seigneur de Guerre', slot: 'arme', title: 'Seigneur de Guerre', cost: 6, icon: 'images/object/hache.seig.object.png' }, stats:{wisdom: 5, defense: 80, strength: 80, endurance: 70},
+            { id: 'gear_seig_arme', name: 'Hache du Seigneur de Guerre', slot: 'arme', title: 'Seigneur de Guerre', cost: 6, icon: 'images/object/hache.seig.object.png', stats:{wisdom: 5, defense: 80, strength: 80, endurance: 70}},
             { id: 'gear_leg_casque', name: 'Couronne de Lauriers', slot: 'casque', title: 'Légende Vivante', cost: 10, icon: 'images/object/couronnelauriers.leg.object.png', stats:{wisdom: 100, defense: 100, strength: 100, endurance: 100} },
             { id: 'gear_leg_plastron', name: 'Plastron Divin', slot: 'plastron', title: 'Légende Vivante', cost: 10, icon: 'images/object/plastrondivin.leg.object.png', stats:{wisdom: 100, defense: 100, strength: 100, endurance: 100} },
             { id: 'gear_leg_bijou', name: 'Gantelet Royal', slot: 'bijou', title: 'Légende Vivante', cost: 10, icon: 'images/object/ganteletroyal.leg.object.png', stats:{wisdom: 100, defense: 100, strength: 100, endurance: 100} },
@@ -1647,10 +1647,7 @@
             // 7. Affichage des stats du héros
             if (document.getElementById('hero-name-display')) document.getElementById('hero-name-display').innerText = h.name;
             if (document.getElementById('hero-class-display')) document.getElementById('hero-class-display').innerText = h.class;
-            if (document.getElementById('stat-str')) document.getElementById('stat-str').innerText = h.stats.str;
-            if (document.getElementById('stat-def')) document.getElementById('stat-def').innerText = h.stats.def;
-            if (document.getElementById('stat-wis')) document.getElementById('stat-wis').innerText = h.stats.wis;
-            if (document.getElementById('stat-end')) document.getElementById('stat-end').innerText = h.stats.end;
+
         
             // 8. Bouton d'édition du profil
             const editBtn = document.getElementById('btn-edit-hero');
@@ -2518,9 +2515,10 @@
                     const slotLabel = GEAR_SLOTS.find(s => s.key === item.slot)?.label || item.slot;
 
                     const card = document.createElement('div');
-                    card.className = "bg-stone-900/80 border border-medieval-border rounded-xl overflow-hidden flex flex-col justify-between";
+                    card.className = "relative group bg-stone-900/80 border border-medieval-border rounded-xl flex flex-col justify-between";
                     card.innerHTML = `
-                        <div class="h-32 w-full bg-black/50 border-b border-stone-800 flex items-center justify-center text-4xl text-amber-400 overflow-hidden">
+                        ${renderItemHoverTooltip(item)}
+                        <div class="h-32 w-full bg-black/50 border-b border-stone-800 rounded-t-xl flex items-center justify-center text-4xl text-amber-400 overflow-hidden">
                             ${renderVisualIcon(item.icon, item.name, "w-full h-full object-cover")}
                         </div>
                         <div class="p-3 flex flex-col justify-between flex-1 gap-3">
@@ -2549,9 +2547,10 @@
                 bazarItems.forEach(item => {
                     const slotLabel = GEAR_SLOTS.find(s => s.key === item.slot)?.label || item.slot;
                     const card = document.createElement('div');
-                    card.className = "bg-black/40 border border-stone-800/90 rounded-xl overflow-hidden flex flex-col justify-between opacity-60";
+                    card.className = "relative group bg-black/40 border border-stone-800/90 rounded-xl flex flex-col justify-between opacity-75 hover:opacity-100 transition-opacity";
                     card.innerHTML = `
-                        <div class="h-32 w-full bg-stone-900 border-b border-stone-800 flex items-center justify-center text-4xl text-stone-500 overflow-hidden">
+                        ${renderItemHoverTooltip(item)}
+                        <div class="h-32 w-full bg-stone-900 border-b border-stone-800 rounded-t-xl flex items-center justify-center text-4xl text-stone-500 overflow-hidden">
                             ${renderVisualIcon(item.icon, item.name, "w-full h-full object-cover")}
                         </div>
                         <div class="p-3 flex flex-col justify-between flex-1 gap-3">
@@ -2568,8 +2567,8 @@
                     bazarGrid.appendChild(card);
                 });
             }
-        } 
-
+        }
+        
         function buyItem(id) {
             const item = SHOP_ITEMS.find(i => i.id === id);
             if (item && gameState.hero.gold >= item.cost) {
