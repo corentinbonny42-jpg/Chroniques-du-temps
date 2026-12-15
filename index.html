@@ -1020,7 +1020,7 @@
                     arme: null,
                     monture: null
                 },
-                unlockedGear: [],level: 1, xp: 0, xpMax: 100, hp: 50, hpMax: 50, gold: 0, lastHeroNameChangeLevel: 1, stats: { str: 10, def: 10, wis: 10, end: 10 } },
+                unlockedGear: [],level: 1, xp: 0, xpMax: 100, hp: 50, hpMax: 50, gold: 0, lastHeroNameChangeLevel: 1, stats: { strength: 10, defense: 10, wisdom: 10, endurance: 10 } },
             boss: { id: "ver", name: "Ver de Terre", hp: 30, hpMax: 30, defeated: 0, icon: "images/ver.monster.png", avatarBg: "bg-stone-900/40 border-stone-600/50 text-stone-400", badgeBg: "bg-stone-800 text-stone-300 border-stone-600", badgeText: "Menace du Royaume", desc: "Un simple ver un peu trop grand." },
             quests: JSON.parse(JSON.stringify(DEFAULT_QUESTS)),
             inventory: [],
@@ -1069,7 +1069,7 @@
         
         const GEAR_DATABASE = [
             // --- Titre : Troubadour ---
-            { id: 'gear_troub_casque', name: 'Chapeau à Plume du Barde', slot: 'casque', title: 'Troubadour', cost: 1, icon: 'images/object/chapeau.troub.object.png' },
+            { id: 'gear_troub_casque', name: 'Chapeau à Plume du Barde', slot: 'casque', title: 'Troubadour', cost: 1, icon: 'images/object/chapeau.troub.object.png' }, stats:{wisdom : 10, defense: 0, strength: 0, endurance : 5},
             { id: 'gear_troub_plastron', name: 'Pourpoint de Velours', slot: 'plastron', title: 'Troubadour', cost: 1, icon: 'images/object/pourpoint.troub.object.png' },
             { id: 'gear_troub_bijou', name: 'Médaillon de Luth', slot: 'bijou', title: 'Troubadour', cost: 1, icon: 'images/object/medaillon.troub.object.png' },
             { id: 'gear_troub_arme', name: 'Dague de Voyage', slot: 'arme', title: 'Troubadour', cost: 1, icon: 'images/object/dague.troub.object.png' },
@@ -1099,7 +1099,7 @@
             { id: 'gear_leg_plastron', name: 'Plastron Divin', slot: 'plastron', title: 'Légende Vivante', cost: 10, icon: 'images/object/plastrondivin.leg.object.png' },
             { id: 'gear_leg_bijou', name: 'Gantelet Royal', slot: 'bijou', title: 'Légende Vivante', cost: 10, icon: 'images/object/ganteletroyal.leg.object.png' },
             { id: 'gear_leg_arme', name: 'Excalibur', slot: 'arme', title: 'Légende Vivante', cost: 10, icon: 'images/object/excalibur.leg.object.png' },
-            { id: 'gear_leg_monture', name: 'Coursier Céleste de Légende', slot: 'monture', title: 'Légende Vivante', cost: 10, icon: 'images/object/coursierceleste.leg.object.png' }
+            { id: 'gear_leg_monture', name: 'Coursier Céleste de Légende', slot: 'monture', title: 'Légende Vivante', cost: 10, icon: 'images/object/coursierceleste.leg.object.png', stats:{wisdom : 100, defense: 100, strength: 100, endurance : 100} }
         ];
 
         function isTitleUnlocked(titleName) {
@@ -1125,6 +1125,7 @@
             } else {
                 alert("Écus insuffisants !");
             }
+            applyCombatStatsDisplay();
         }
 
         function equipGearItem(gearId) {
@@ -1141,6 +1142,101 @@
             renderAll();
         }
 
+        const COMBAT_STAT_META = [
+            { key: 'strength', label: 'Force', icon: 'fa-hand-fist' },
+            { key: 'endurance', label: 'Endurance', icon: 'fa-heart-pulse' },
+            { key: 'defense', label: 'Défense', icon: 'fa-shield-halved' },
+            { key: 'wisdom', label: 'Sagesse', icon: 'fa-book-open' }
+        ];
+
+        function getEquippedGearBonus() {
+            const totals = { strength: 0, endurance: 0, defense: 0, wisdom: 0 };
+            const panoplie = gameState.hero.panoplie || {};
+
+            GEAR_SLOTS.forEach(slotInfo => {
+                const equippedId = panoplie[slotInfo.key];
+                if (!equippedId) return;
+                const item = GEAR_DATABASE.find(g => g.id === equippedId);
+                if (!item || !item.stats) return;
+
+                COMBAT_STAT_META.forEach(stat => {
+                    const val = Number(item.stats[stat.key] || 0);
+                    totals[stat.key] += val;
+                });
+            });
+
+            return totals;
+        }
+
+        function formatStatDelta(val) {
+            const n = Number(val || 0);
+            if (n > 0) return `+${n}`;
+            return `${n}`;
+        }
+
+        function renderItemHoverTooltip(item) {
+            const statsObj = item && item.stats ? item.stats : {};
+            const activeEntries = COMBAT_STAT_META.filter(s => Number(statsObj[s.key] || 0) !== 0);
+
+            const rowsHtml = activeEntries.length > 0
+                ? activeEntries.map(s => {
+                    const val = Number(statsObj[s.key]);
+                    const isPositive = val > 0;
+                    const colorClass = isPositive
+                        ? 'text-emerald-400 border-emerald-500/30 bg-emerald-950/40'
+                        : 'text-rose-400 border-rose-500/30 bg-rose-950/40';
+                    return `
+                        <div class="flex items-center justify-between gap-3 px-2 py-1 rounded border text-[11px] font-mono ${colorClass}">
+                            <span class="flex items-center gap-1.5 font-sans text-xs text-slate-200">
+                                <i class="fa-solid ${s.icon} opacity-80"></i>${s.label}
+                            </span>
+                            <span class="font-bold">${formatStatDelta(val)}</span>
+                        </div>
+                    `;
+                }).join('')
+                : `<div class="text-[11px] text-stone-400 italic py-1">Aucun bonus d'attribut</div>`;
+
+            return `
+                <div class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-40 w-52 rounded-xl bg-stone-950/95 border border-amber-500/60 p-2.5 shadow-2xl">
+                    <div class="text-[10px] uppercase tracking-wider text-amber-400 font-bold border-b border-stone-800 pb-1 mb-1.5 truncate">
+                        ${item.name}
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        ${rowsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function applyCombatStatsDisplay() {
+            const baseStats = gameState.hero.stats || {};
+            const bonusStats = getEquippedGearBonus();
+
+            const statElementMap = {
+                strength: document.getElementById('stat-str'),
+                defense: document.getElementById('stat-def'),
+                wisdom: document.getElementById('stat-wis'),
+                endurance: document.getElementById('stat-end')
+            };
+
+            COMBAT_STAT_META.forEach(s => {
+                const el = statElementMap[s.key];
+                if (!el) return;
+
+                // Repli à 10 si la stat de base n'est pas encore initialisée dans hero.stats
+                const baseVal = Number(baseStats[s.key] ?? 10);
+                const bonusVal = Number(bonusStats[s.key] || 0);
+                const totalVal = baseVal + bonusVal;
+
+                if (bonusVal !== 0) {
+                    const bonusColor = bonusVal > 0 ? 'text-emerald-400' : 'text-rose-400';
+                    el.innerHTML = `${totalVal} <span class="block text-[11px] font-mono font-semibold ${bonusColor}">(${formatStatDelta(bonusVal)})</span>`;
+                } else {
+                    el.textContent = `${totalVal}`;
+                }
+            });
+        }
+        
         function renderPanoplie() {
             const slotsContainer = document.getElementById('panoplie-slots-grid');
             if (!slotsContainer) return;
@@ -1167,9 +1263,10 @@
 
                 const card = document.createElement('div');
                 if (equippedItem) {
-                    card.className = "bg-amber-950/25 border border-amber-500/60 rounded-xl overflow-hidden flex flex-col justify-between shadow-md";
+                    card.className = "relative group bg-amber-950/25 border border-amber-500/60 rounded-xl flex flex-col justify-between shadow-md";
                     card.innerHTML = `
-                        <div class="relative aspect-square w-full bg-black/50 border-b border-amber-500/40 flex items-center justify-center text-4xl text-amber-300 overflow-hidden">
+                        ${renderItemHoverTooltip(equippedItem)}
+                        <div class="relative aspect-square w-full bg-black/50 border-b border-amber-500/40 rounded-t-xl flex items-center justify-center text-4xl text-amber-300 overflow-hidden">
                             ${renderVisualIcon(equippedItem.icon, equippedItem.name, "w-full h-full object-cover")}
                             <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/75 border border-amber-500/40 text-[10px] uppercase tracking-wider text-amber-300 font-bold">
                                 ${slotInfo.label}
@@ -1601,6 +1698,7 @@
             renderWorldShop();
             renderUnlockableAchievements();
             renderTypeRanks();
+            applyCombatStatsDisplay(),  
             saveGame();
         }
 
