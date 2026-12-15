@@ -556,13 +556,13 @@
                     <!-- Colonne gauche : Eau (Sagesse) & Familier (Défense) -->
                     <div id="kingdom-left-buildings" class="flex flex-col gap-4 order-2 lg:order-1"></div>
 
-                    <!-- Centre : Habitation (Avatar du héros) -->
-                    <div class="order-1 lg:order-2 flex flex-col items-center justify-center bg-black/45 border-2 border-amber-500/60 rounded-2xl p-5 text-center shadow-[0_0_30px_rgba(212,175,55,0.15)]">
-                        <span class="text-[10px] uppercase tracking-widest text-amber-400/90 font-bold mb-2">
+                    <!-- Centre : Habitation (Avatar du héros en grand format) -->
+                    <div class="order-1 lg:order-2 flex flex-col items-center justify-center bg-black/50 border-2 border-amber-500/70 rounded-2xl p-5 text-center shadow-[0_0_35px_rgba(212,175,55,0.2)]">
+                        <span class="text-[11px] uppercase tracking-widest text-amber-400 font-bold mb-3">
                             Habitation du Héros
                         </span>
-                        <div id="kingdom-habitation-avatar" class="w-36 h-36 sm:w-44 sm:h-44 rounded-2xl bg-gradient-to-b from-stone-800 to-black border-2 border-amber-400/80 flex items-center justify-center text-6xl text-amber-300 overflow-hidden shadow-xl"></div>
-                        <div id="kingdom-habitation-name" class="font-medieval text-lg font-bold text-slate-100 mt-3">--</div>
+                        <div id="kingdom-habitation-avatar" class="w-48 h-48 sm:w-60 sm:h-60 rounded-2xl bg-gradient-to-b from-stone-800 to-black border-2 border-amber-400/90 flex items-center justify-center text-7xl text-amber-300 overflow-hidden shadow-2xl"></div>
+                        <div id="kingdom-habitation-name" class="font-medieval text-xl font-bold text-slate-100 mt-3.5">--</div>
                         <div id="kingdom-habitation-title" class="text-xs text-amber-400 font-serif">--</div>
                     </div>
 
@@ -1307,26 +1307,26 @@
                        </button>`;
 
             return `
-                <div class="bg-black/40 border ${b.accentBorder} rounded-xl p-4 flex flex-col gap-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-10 h-10 rounded-xl bg-stone-900 border border-stone-700 flex items-center justify-center text-lg ${b.accentText}">
-                                <i class="fa-solid ${b.icon}"></i>
-                            </div>
-                            <div>
-                                <div class="font-medieval text-sm font-bold text-slate-100">${b.name}</div>
-                                <div class="text-[11px] text-stone-400">
-                                    Multiplie <strong class="${b.accentText}">${b.statLabel}</strong>
-                                </div>
-                            </div>
+                <div class="bg-black/45 border ${b.accentBorder} rounded-2xl p-4 flex flex-col gap-3 shadow-lg">
+                    <div class="flex items-center gap-4">
+                        <div class="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 rounded-2xl bg-gradient-to-b from-stone-800/90 to-stone-950 border border-stone-700/90 flex items-center justify-center text-4xl sm:text-5xl ${b.accentText} shadow-inner">
+                            <i class="fa-solid ${b.icon}"></i>
                         </div>
-                        <div class="text-right font-mono">
-                            <div class="text-xs font-bold text-amber-300">Niv. ${currentRank} / ${b.tiers.length}</div>
-                            <div class="text-xs font-bold ${currentMult > 1 ? 'text-emerald-400' : 'text-stone-500'}">Actuel : x${currentMult}</div>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-medieval text-base font-bold text-slate-100 truncate">${b.name}</div>
+                            <div class="text-xs text-stone-400 mt-0.5">
+                                Multiplie <strong class="${b.accentText}">${b.statLabel}</strong>
+                            </div>
+                            <div class="mt-2 flex items-center justify-between gap-2 font-mono">
+                                <span class="text-xs font-bold text-amber-300">Niv. ${currentRank}/${b.tiers.length}</span>
+                                <span class="text-xs font-bold px-2 py-0.5 rounded bg-stone-900 border border-stone-700 ${currentMult > 1 ? 'text-emerald-400' : 'text-stone-400'}">
+                                    x${currentMult}
+                                </span>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-stone-800/80">
+                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-stone-800/80">
                         <span class="text-[11px] text-stone-400">
                             ${nextTier ? `Prochain : x${nextTier.mult} (Niv. ${nextTier.reqLevel})` : 'Palier maximal atteint'}
                         </span>
