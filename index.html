@@ -2063,8 +2063,13 @@
             const scrollId = `mission-scroll-${missionScrollCounter}`;
 
             const isTitleScroll = kind === 'title';
-            const iconClass = isTitleScroll ? 'fa-crown text-amber-300' : 'fa-scroll text-amber-400';
-            const sealColor = isTitleScroll
+            const isAchievementScroll = kind === 'achievement';
+            const iconClass = isAchievementScroll
+                ? 'fa-trophy text-amber-300'
+                : isTitleScroll
+                    ? 'fa-crown text-amber-300'
+                    : 'fa-scroll text-amber-400';
+            const sealColor = (isTitleScroll || isAchievementScroll)
                 ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
                 : 'bg-stone-900/80 border-amber-600/40 text-amber-300';
 
@@ -2556,18 +2561,32 @@
                 `;
             }).join('');
         }
+
+        function getTotalWisdomValue() {
+            const baseWis = Number(gameState.hero?.stats?.wisdom ?? 10);
+            const bonusWis = Number(getEquippedGearBonus()?.wisdom || 0);
+            const multWis = Number(getKingdomMultipliers()?.wisdom || 1);
+            return Math.round((baseWis + bonusWis) * multWis);
+        }
+        
         function renderUnlockableAchievements() {
             const container = document.getElementById('achievements-list');
             if (!container) return;
             container.innerHTML = '';
-        
-            // Définition de tes 3 succès
+
+            if (!Array.isArray(gameState.stats.notifiedAchievements)) {
+                gameState.stats.notifiedAchievements = [];
+            }
+
+            const totalWisdom = getTotalWisdomValue();
+
             const achievements = [
                 {
                     id: 'fighter',
                     title: 'Combattant',
                     desc: 'Réaliser 10 quêtes validées.',
                     icon: 'fa-shield-sword',
+                    secret: false,
                     unlocked: ((gameState.stats.completedQuests || 0) >= 10)
                 },
                 {
@@ -2575,6 +2594,7 @@
                     title: 'Tueur de monstres',
                     desc: 'Vaincre 10 monstres au total.',
                     icon: 'fa-dragon',
+                    secret: false,
                     unlocked: (gameState.boss.defeated >= 10)
                 },
                 {
@@ -2582,6 +2602,7 @@
                     title: 'Érudit',
                     desc: 'Lire 10 livres.',
                     icon: 'fa-book-open',
+                    secret: false,
                     unlocked: ((gameState.stats.booksRead || 0) >= 10)
                 },
                 {
@@ -2589,6 +2610,7 @@
                     title: 'Cinéphile',
                     desc: 'Voir 10 films.',
                     icon: 'fa-film',
+                    secret: false,
                     unlocked: ((gameState.stats.moviesWatched || 0) >= 10)
                 },
                 {
@@ -2596,15 +2618,46 @@
                     title: 'Flammes éternelles',
                     desc: 'Maintenir 10 jours de suite.',
                     icon: 'fa-fire',
+                    secret: false,
                     unlocked: ((gameState.stats.streak || 0) >= 10)
+                },
+                {
+                    id: 'king_fool',
+                    title: 'Idiot du roi',
+                    desc: 'Atteindre une sagesse totale de -30 ou moins.',
+                    icon: 'fa-masks-theater',
+                    secret: true,
+                    unlocked: (totalWisdom <= -30)
                 }
             ];
-        
+
+            let newlyUnlockedIndex = 0;
+
             achievements.forEach(ach => {
+                // Notification unique via parchemin au premier déblocage
+                if (ach.unlocked && !gameState.stats.notifiedAchievements.includes(ach.id)) {
+                    gameState.stats.notifiedAchievements.push(ach.id);
+                    const delay = newlyUnlockedIndex * 160;
+                    newlyUnlockedIndex += 1;
+
+                    setTimeout(() => {
+                        pushMissionScroll({
+                            kind: 'achievement',
+                            headerLabel: ach.secret ? 'Distinction Secrète • Royaume' : 'Distinction • Succès Débloqué',
+                            title: ach.title,
+                            subtitle: ach.secret ? 'Haut fait caché découvert !' : 'Nouvelle distinction inscrite aux Chroniques',
+                            details: ach.desc,
+                            badgeText: ach.secret ? 'Titre Secret' : 'Succès Acquis'
+                        });
+                    }, delay);
+                }
+
+                // Les succès secrets restent invisibles tant qu'ils ne sont pas débloqués
+                if (ach.secret && !ach.unlocked) return;
+
                 const card = document.createElement('div');
-                
+
                 if (ach.unlocked) {
-                    // Style si DÉBLOQUÉ (doré, lumineux)
                     card.className = "bg-amber-950/40 border-2 border-amber-500/80 p-4 rounded-xl flex flex-col items-center text-center gap-2 shadow-[0_0_15px_rgba(212,175,55,0.2)] transition";
                     card.innerHTML = `
                         <div class="w-12 h-12 rounded-full gold-gradient flex items-center justify-center text-stone-950 text-xl font-bold shadow-md">
@@ -2615,7 +2668,6 @@
                         <span class="mt-auto text-[10px] font-bold text-emerald-400 bg-emerald-950/80 px-2.5 py-0.5 rounded-full border border-emerald-800"><i class="fa-solid fa-check"></i> Débloqué</span>
                     `;
                 } else {
-                    // Style si VERROUILLÉ (grisé)
                     card.className = "bg-stone-900/60 border border-stone-800/80 p-4 rounded-xl flex flex-col items-center text-center gap-2 opacity-50 transition";
                     card.innerHTML = `
                         <div class="w-12 h-12 rounded-full bg-stone-800 border border-stone-700 flex items-center justify-center text-stone-500 text-xl">
