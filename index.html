@@ -2579,6 +2579,9 @@
             }
 
             const totalWisdom = getTotalWisdomValue();
+                if (totalWisdom <= -30) {
+                    gameState.stats.unlockedKingFool = true;
+                }
 
             const achievements = [
                 {
@@ -2627,7 +2630,7 @@
                     desc: 'Atteindre une sagesse totale de -30 ou moins.',
                     icon: 'fa-masks-theater',
                     secret: true,
-                    unlocked: (totalWisdom <= -30)
+                    unlocked: Boolean(gameState.stats.unlockedKingFool)
                 }
             ];
 
