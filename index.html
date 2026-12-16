@@ -1375,8 +1375,10 @@
             const currentMult = activeTier ? activeTier.mult : 1;
             const canUpgrade = Boolean(nextTier && heroLevel >= nextTier.reqLevel);
 
-            const displayRank = Math.max(1, currentRank);
-            const imgPath = getKingdomBuildingImage(b.key, { rank: displayRank });
+            const imgPath = currentRank >= 1
+                ? getKingdomBuildingImage(b.key, { rank: currentRank })
+                : null;
+
             const visualHtml = imgPath
                 ? `<img src="${imgPath}" alt="${b.name}" class="w-full h-full object-contain p-1.5" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\\'fa-solid ${b.icon}\\'></i>';">`
                 : `<i class="fa-solid ${b.icon}"></i>`;
