@@ -1248,7 +1248,8 @@
                     { rank: 4, reqLevel: 25, mult: 5 },
                     { rank: 5, reqLevel: 40, mult: 6 },
                     { rank: 6, reqLevel: 60, mult: 7 },
-                    { rank: 7, reqLevel: 80, mult: 8 }
+                    { rank: 7, reqLevel: 80, mult: 8 },
+                    { rank: 8, reqLevel: 100, mult: 10 }
                 ]
             },
             familier: {
@@ -1267,7 +1268,8 @@
                     { rank: 4, reqLevel: 28, mult: 5 },
                     { rank: 5, reqLevel: 45, mult: 6 },
                     { rank: 6, reqLevel: 65, mult: 7 },
-                    { rank: 7, reqLevel: 85, mult: 8 }
+                    { rank: 7, reqLevel: 85, mult: 8 },
+                    { rank: 8, reqLevel: 100, mult: 10 }
                 ]
             },
             divertissement: {
@@ -1286,7 +1288,8 @@
                     { rank: 4, reqLevel: 26, mult: 5 },
                     { rank: 5, reqLevel: 42, mult: 6 },
                     { rank: 6, reqLevel: 62, mult: 7 },
-                    { rank: 7, reqLevel: 82, mult: 8 }
+                    { rank: 7, reqLevel: 82, mult: 8 },
+                    { rank: 8, reqLevel: 100, mult: 10 }
                 ]
             },
             monument: {
@@ -1305,7 +1308,8 @@
                     { rank: 4, reqLevel: 30, mult: 5 },
                     { rank: 5, reqLevel: 48, mult: 6 },
                     { rank: 6, reqLevel: 68, mult: 7 },
-                    { rank: 7, reqLevel: 88, mult: 8 }
+                    { rank: 7, reqLevel: 88, mult: 8 },
+                    { rank: 8, reqLevel: 100, mult: 10 }
                 ]
             }
         };
@@ -1374,7 +1378,7 @@
             const displayRank = Math.max(1, currentRank);
             const imgPath = getKingdomBuildingImage(b.key, { rank: displayRank });
             const visualHtml = imgPath
-                ? `<img src="${imgPath}" alt="${b.name}" class="w-full h-full object-cover" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\\'fa-solid ${b.icon}\\'></i>';">`
+                ? `<img src="${imgPath}" alt="${b.name}" class="w-full h-full object-contain p-1.5" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\\'fa-solid ${b.icon}\\'></i>';">`
                 : `<i class="fa-solid ${b.icon}"></i>`;
 
             const buttonHtml = !nextTier
@@ -1440,11 +1444,11 @@
                 const currentHeroTitle = h.title || getHeroTitle(heroLevel);
                 const habImg = getKingdomBuildingImage('habitation', { heroTitle: currentHeroTitle, byHeroTitle: true });
                 if (habImg) {
-                    avatarEl.innerHTML = `<img src="${habImg}" alt="${h.name || 'Habitation'}" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.parentElement.innerHTML=renderVisualIcon('${getShopAvatarIcon(h.icon || TITLE_ICONS[currentHeroTitle] || 'fa-circle-user')}', '${(h.name || 'Héros').replace(/'/g, '')}', 'w-full h-full object-cover object-top');">`;
+                    avatarEl.innerHTML = `<img src="${habImg}" alt="${h.name || 'Habitation'}" class="w-full h-full object-contain p-2" onerror="this.onerror=null; this.parentElement.innerHTML=renderVisualIcon('${getShopAvatarIcon(h.icon || TITLE_ICONS[currentHeroTitle] || 'fa-circle-user')}', '${(h.name || 'Héros').replace(/'/g, '')}', 'w-full h-full object-contain p-2');">`;
                 } else {
                     const profileIconVal = h.icon || TITLE_ICONS[currentHeroTitle] || "fa-circle-user";
                     const shopIconVal = getShopAvatarIcon(profileIconVal);
-                    avatarEl.innerHTML = renderVisualIcon(shopIconVal, h.name || "Héros", "w-full h-full object-cover object-top");
+                    avatarEl.innerHTML = renderVisualIcon(shopIconVal, h.name || "Héros", "w-full h-full object-contain p-2");
                 }
             }
             if (nameEl) nameEl.innerText = h.name || "Héros";
