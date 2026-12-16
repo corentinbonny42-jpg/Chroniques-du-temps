@@ -1154,6 +1154,83 @@
             { key: 'wisdom', label: 'Sagesse', icon: 'fa-book-open' }
         ];
 
+        const KINGDOM_TITLES_8_TIERS = [
+            "Troubadour",
+            "Ecuyer Novice",
+            "Garde de la Tour",
+            "Chevalier Errant",
+            "Capitaine de la Garde",
+            "Paladin du Royaume",
+            "Seigneur de Guerre",
+            "Légende Vivante"
+        ];
+        
+        const KINGDOM_TIER_IMAGES = {
+            eau: {
+                "Troubadour": "images/royaume/flaque.troub.png",
+                "Ecuyer Novice": "images/royaume/abreuvoir.ecuy.png",
+                "Garde de la Tour": "images/royaume/puit.garde.png",
+                "Chevalier Errant": "images/royaume/fontaine.chev.png",
+                "Capitaine de la Garde": "images/royaume/bassin.cap.png",
+                "Paladin du Royaume": "images/royaume/fontaine.pal.png",
+                "Seigneur de Guerre": "images/royaume/grandbassin.seig.png",
+                "Légende Vivante": "images/royaume/source.leg.png"
+            },
+            divertissement: {
+                "Troubadour": "images/royaume/roue.troub.png",
+                "Ecuyer Novice": "images/royaume/balancoire.ecuy.png",
+                "Garde de la Tour": "images/royaume/tourniquet.garde.png",
+                "Chevalier Errant": "images/royaume/jeu.chev.png",
+                "Capitaine de la Garde": "images/royaume/stand.cap.png",
+                "Paladin du Royaume": "images/royaume/arene.pal.png",
+                "Seigneur de Guerre": "images/royaume/hippodrome.seig.png",
+                "Légende Vivante": "images/royaume/amphi.leg.png"
+            },
+            familier: {
+                "Troubadour": "images/royaume/rat.troub.png",
+                "Ecuyer Novice": "images/royaume/perroquet.ecuy.png",
+                "Garde de la Tour": "images/royaume/chien.garde.png",
+                "Chevalier Errant": "images/royaume/faucon.chev.png",
+                "Capitaine de la Garde": "images/royaume/loup.cap.png",
+                "Paladin du Royaume": "images/royaume/griffon.pal.png",
+                "Seigneur de Guerre": "images/royaume/cerbere.seig.png",
+                "Légende Vivante": "images/royaume/phenix.leg.png"
+            },
+            monument: {
+                "Troubadour": "images/royaume/epouvantail.troub.png",
+                "Ecuyer Novice": "images/royaume/statue.ecuy.png",
+                "Garde de la Tour": "images/royaume/stele.garde.png",
+                "Chevalier Errant": "images/royaume/statue.chev.png",
+                "Capitaine de la Garde": "images/royaume/obelisque.cap.png",
+                "Paladin du Royaume": "images/royaume/colosse.pal.png",
+                "Seigneur de Guerre": "images/royaume/statue.seig.png",
+                "Légende Vivante": "images/royaume/colosse.leg.png"
+            },
+            habitation: {
+                "Troubadour": "images/royaume/tente.troub.png",
+                "Ecuyer Novice": "images/royaume/mesure.ecuy.png",
+                "Garde de la Tour": "images/royaume/chaumiere.garde.png",
+                "Chevalier Errant": "images/royaume/tour.chev.png",
+                "Capitaine de la Garde": "images/royaume/manoir.cap.png",
+                "Paladin du Royaume": "images/royaume/chateau.pal.png",
+                "Seigneur de Guerre": "images/royaume/palais.seig.png",
+                "Légende Vivante": "images/royaume/citadelle.leg.png"
+            }
+        };
+
+        function getKingdomBuildingImage(buildingKey, { rank = 1, heroTitle = "Troubadour", byHeroTitle = false } = {}) {
+            const categoryMap = KINGDOM_TIER_IMAGES[buildingKey];
+            if (!categoryMap) return null;
+
+            if (byHeroTitle) {
+                return categoryMap[heroTitle] || categoryMap["Troubadour"] || null;
+            }
+
+            const safeIndex = Math.max(0, Math.min(KINGDOM_TITLES_8_TIERS.length - 1, Number(rank || 1) - 1));
+            const tierTitle = KINGDOM_TITLES_8_TIERS[safeIndex];
+            return categoryMap[tierTitle] || null;
+        }
+        
         const KINGDOM_BUILDINGS = {
             eau: {
                 key: 'eau',
@@ -1294,6 +1371,12 @@
             const currentMult = activeTier ? activeTier.mult : 1;
             const canUpgrade = Boolean(nextTier && heroLevel >= nextTier.reqLevel);
 
+            const displayRank = Math.max(1, currentRank);
+            const imgPath = getKingdomBuildingImage(b.key, { rank: displayRank });
+            const visualHtml = imgPath
+                ? `<img src="${imgPath}" alt="${b.name}" class="w-full h-full object-cover" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\\'fa-solid ${b.icon}\\'></i>';">`
+                : `<i class="fa-solid ${b.icon}"></i>`;
+
             const buttonHtml = !nextTier
                 ? `<button disabled class="px-3 py-1.5 rounded-lg bg-amber-950/50 border border-amber-500/40 text-amber-300 text-xs font-bold cursor-default">
                         Rang Max (x${currentMult})
@@ -1309,8 +1392,8 @@
             return `
                 <div class="bg-black/45 border ${b.accentBorder} rounded-2xl p-4 flex flex-col gap-3 shadow-lg">
                     <div class="flex items-center gap-4">
-                        <div class="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 rounded-2xl bg-gradient-to-b from-stone-800/90 to-stone-950 border border-stone-700/90 flex items-center justify-center text-4xl sm:text-5xl ${b.accentText} shadow-inner">
-                            <i class="fa-solid ${b.icon}"></i>
+                        <div class="w-28 h-28 sm:w-32 sm:h-32 flex-shrink-0 rounded-2xl bg-gradient-to-b from-stone-800/90 to-stone-950 border border-stone-700/90 flex items-center justify-center text-4xl sm:text-5xl ${b.accentText} overflow-hidden shadow-inner">
+                            ${visualHtml}
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="font-medieval text-base font-bold text-slate-100 truncate">${b.name}</div>
@@ -1354,9 +1437,15 @@
             const titleEl = document.getElementById('kingdom-habitation-title');
 
             if (avatarEl) {
-                const profileIconVal = h.icon || TITLE_ICONS[h.title] || "fa-circle-user";
-                const shopIconVal = getShopAvatarIcon(profileIconVal);
-                avatarEl.innerHTML = renderVisualIcon(shopIconVal, h.name || "Héros", "w-full h-full object-cover object-top");
+                const currentHeroTitle = h.title || getHeroTitle(heroLevel);
+                const habImg = getKingdomBuildingImage('habitation', { heroTitle: currentHeroTitle, byHeroTitle: true });
+                if (habImg) {
+                    avatarEl.innerHTML = `<img src="${habImg}" alt="${h.name || 'Habitation'}" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.parentElement.innerHTML=renderVisualIcon('${getShopAvatarIcon(h.icon || TITLE_ICONS[currentHeroTitle] || 'fa-circle-user')}', '${(h.name || 'Héros').replace(/'/g, '')}', 'w-full h-full object-cover object-top');">`;
+                } else {
+                    const profileIconVal = h.icon || TITLE_ICONS[currentHeroTitle] || "fa-circle-user";
+                    const shopIconVal = getShopAvatarIcon(profileIconVal);
+                    avatarEl.innerHTML = renderVisualIcon(shopIconVal, h.name || "Héros", "w-full h-full object-cover object-top");
+                }
             }
             if (nameEl) nameEl.innerText = h.name || "Héros";
             if (titleEl) titleEl.innerText = h.title || getHeroTitle(heroLevel);
