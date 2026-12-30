@@ -2,7 +2,9 @@
 
 Tracker d'habitudes et de quêtes gamifié en RPG médiéval, conçu pour tourner sans serveur sur **GitHub Pages** (HTML, Tailwind CSS, FontAwesome, JavaScript vanilla et sauvegarde locale `localStorage`).
 
-![Aperçu de Chroniques du Temps — onglet Quetes](images/preview.png)
+<p align="center">
+  <img src="images/preview.png" alt="Aperçu de Chroniques du Temps — onglet Royaume" width="800">
+</p>
 
 ## Fonctionnalités
 
