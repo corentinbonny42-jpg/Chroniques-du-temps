@@ -2,6 +2,8 @@
 
 Tracker d'habitudes et de quêtes gamifié en RPG médiéval, conçu pour tourner sans serveur sur **GitHub Pages** (HTML, Tailwind CSS, FontAwesome, JavaScript vanilla et sauvegarde locale `localStorage`).
 
+![Aperçu de Chroniques du Temps — onglet Quetes](images/preview.png)
+
 ## Fonctionnalités
 
 - **Quêtes & Habitudes** : quotidiennes, hebdomadaires, mensuelles et hauts faits (avec création de quêtes personnalisées et réinitialisation calendaire).
