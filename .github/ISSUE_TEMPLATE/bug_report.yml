@@ -1,0 +1,20 @@
+name: Signalement de bug
+description: Un calcul faux, un bouton bloqué ou un problème d'affichage
+labels: ["bug", "triage"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Ce qui s'est passé
+      placeholder: Ex. L'infobulle du Bazar est coupée ou l'EXP ne s'incrémente pas.
+    validations:
+      required: true
+  - type: input
+    id: context
+    attributes:
+      label: Niveau / Onglet / Appareil
+      placeholder: Ex. Niv. 12 — Onglet Royaume — Chrome Android
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire
