@@ -1,10 +1,9 @@
 # Chroniques du Temps — Ordre de Chevalerie
 
-Tracker d'habitudes et de quêtes gamifié en RPG médiéval, conçu pour tourner sans serveur sur **GitHub Pages** (HTML, Tailwind CSS, FontAwesome, JavaScript vanilla et sauvegarde locale `localStorage`).
+Tracker d'habitudes et de quêtes gamifié en RPG médiéval, conçu pour tourner sans serveur sur **GitHub Pages** (HTML, Tailwind CSS, FontAwesome, JavaScript vanilla et sauvegarde locale `localStorage`). Voir l'aperçu du rendu du tracker médiéval d'habitudes ci-dessous.
 
 <p align="center">
-  <img src="images/preview.png" alt="Aperçu de Chroniques du Temps — onglet Royaume" width="800">,
-  Aperçu du rendu du tracker médiéval d'habitudes
+  <img src="images/preview.png" alt="Aperçu de Chroniques du Temps — onglet Royaume" width="800">.
 </p>
 
 ## Fonctionnalités
