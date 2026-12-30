@@ -4,6 +4,7 @@ Tracker d'habitudes et de quêtes gamifié en RPG médiéval, conçu pour tourne
 
 <p align="center">
   <img src="images/preview.png" alt="Aperçu de Chroniques du Temps — onglet Royaume" width="800">
+  Aperçu du rendu du tracker médiéval d'habitudes
 </p>
 
 ## Fonctionnalités
