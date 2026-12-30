@@ -1,0 +1,11 @@
+name: Retour d'expérience / Équilibrage
+description: Ressenti, lisibilité, paliers de bâtiments ou idées d'amélioration
+labels: ["feedback"]
+body:
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Ton retour
+      placeholder: Ce qui a été clair, confus ou frustrant pendant ta session.
+    validations:
+      required: true
